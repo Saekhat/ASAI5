@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASAI — Магазин спецодежды, спецобуви и СИЗ in Shymkent</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --primary-blue: #1a2a3a;
+            --secondary-blue: #2c3e50;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --accent-gold: #d4af37;
+            --border-color: #e2e8f0;
+            --success-green: #27ae60;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Шапка */
+        header {
+            background-color: var(--primary-blue);
+            border-bottom: 3px solid var(--accent-gold);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 15px 0;
+            color: #ffffff;
+        }
+
+        .header-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ffffff;
+            line-height: 1;
+        }
+        .logo span { color: var(--accent-gold); }
+
+        .logo-subtitle {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .header-contacts {
+            text-align: right;
+            font-size: 14px;
+        }
+        .header-contacts strong { color: var(--accent-gold); }
+        .header-phones { margin-top: 2px; font-weight: 600; }
+        .header-phones a { color: #ffffff; text-decoration: none; margin-left: 15px; }
+
+        /* Баннер */
+        .hero {
+            padding: 60px 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: #ffffff;
+            border-bottom: 4px solid var(--accent-gold);
+        }
+        .hero h1 { font-size: 36px; margin-bottom: 15px; font-weight: 700; }
+        .hero p { color: #cbd5e1; font-size: 16px; max-width: 750px; margin: 0 auto 25px; }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-gold);
+            color: var(--primary-blue);
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 700;
+            transition: transform 0.2s, background 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); background-color: #f1c40f; }
+
+        section { padding: 60px 0; }
+        .section-title { text-align: center; font-size: 30px; margin-bottom: 40px; color: var(--primary-blue); }
+        .section-title span { border-bottom: 3px solid var(--accent-gold); padding-bottom: 5px; }
+
+        /* СКРЫТЫЕ РАДИО-КНОПКИ ДЛЯ ФИЛЬТРАЦИИ */
+        .filter-radio {
+            display: none !important;
+        }
+
+        .catalog-layout { display: flex; gap: 30px; }
+        .sidebar { width: 25%; flex-shrink: 0; }
+
+        .category-menu {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            list-style: none;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 100px;
+        }
+        .category-menu li { border-bottom: 1px solid #f1f5f9; }
+        .category-menu li:last-child { border-bottom: none; }
+        
+        .category-menu label {
+            display: block;
+            padding: 14px 18px;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+        .category-menu label:hover { background-color: #f8fafc; color: var(--primary-blue); }
+
+        /* СТИЛИ ДЛЯ АКТИВНЫХ ВКЛАДОК МЕНЮ */
+        #filter-all:checked ~ .catalog-layout #lbl-all,
+        #filter-promo:checked ~ .catalog-layout #lbl-promo,
+        #filter-costume:checked ~ .catalog-layout #lbl-costume,
+        #filter-shoes:checked ~ .catalog-layout #lbl-shoes,
+        #filter-siz:checked ~ .catalog-layout #lbl-siz {
+            background-color: var(--primary-blue) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+
+        /* ЛОГИКА ФИЛЬТРАЦИИ КАРТОЧЕК */
+        #filter-promo:checked ~ .catalog-layout .product-wrapper:not([data-category="promo"]),
+        #filter-costume:checked ~ .catalog-layout .product-wrapper:not([data-category="costume"]):not([data-category="promo"]),
+        #filter-shoes:checked ~ .catalog-layout .product-wrapper:not([data-category="shoes"]):not([data-category="promo"]),
+        #filter-siz:checked ~ .catalog-layout .product-wrapper:not([data-category="siz"]):not([data-category="promo"]) {
+            display: none !important;
+        }
+
+        .catalog-area { width: 75%; }
+
+        /* Сетка товаров */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            height: 100%;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: var(--primary-blue);
+        }
+        .card:hover .btn-more {
+            color: #f1c40f;
+            background-color: var(--primary-blue);
+        }
+
+        .badge-instock {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: var(--success-green);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 2px;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        .badge-promo {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: #e74c3c;
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 2px;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        .product-img-placeholder {
+            width: 100%;
+            height: 220px;
+            background-color: #f1f5f9;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            height: 40px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            color: var(--primary-blue);
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .card-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            text-align: left;
+            margin-top: auto;
+        }
+
+        .btn-more {
+            background-color: #f8fafc;
+            color: var(--primary-blue);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 13px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        /* Преимущества */
+        .reasons {
+            background-color: var(--primary-blue);
+            color: #ffffff;
+            border-top: 4px solid var(--accent-gold);
+            border-bottom: 4px solid var(--accent-gold);
+        }
+        .reasons .section-title { color: #ffffff; }
+        .reasons-list { display: flex; flex-direction: column; gap: 30px; max-width: 800px; margin: 0 auto; }
+        .reason-item { display: flex; gap: 25px; align-items: center; }
+        .reason-num {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            background-color: var(--accent-gold);
+            min-width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .reason-text h4 { font-size: 18px; margin-bottom: 5px; color: var(--accent-gold); }
+        .reason-text p { color: #e2e8f0; font-size: 15px; }
+
+        /* Как купить */
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; max-width: 800px; margin: 0 auto; text-align: center; }
+        .step-card { background: var(--card-bg); padding: 35px 25px; border-radius: 6px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .step-icon { font-size: 42px; margin-bottom: 15px; }
+        .step-card h4 { font-size: 18px; margin-bottom: 10px; color: var(--primary-blue); }
+
+        /* Инфо блоки */
+        .about-contacts { background-color: #ffffff; border-top: 1px solid var(--border-color); }
+        .info-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 50px; }
+        .info-block h3 { margin-bottom: 20px; font-size: 20px; color: var(--primary-blue); border-left: 4px solid var(--accent-gold); padding-left: 12px; }
+        .bullet-list { list-style: none; }
+        .bullet-list li { margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; color: var(--text-main); font-size: 15px; }
+        .bullet-list li::before { content: '✓'; color: var(--success-green); font-weight: bold; }
+        .contact-link { color: var(--primary-blue); text-decoration: none; font-weight: 600; transition: color 0.2s; }
+        .contact-link:hover { color: var(--accent-gold); }
+        .social-links { margin-top: 15px; display: flex; gap: 12px; }
+        .social-btn { display: inline-block; padding: 8px 18px; background-color: var(--primary-blue); color: #ffffff; text-decoration: none; border-radius: 4px; font-size: 14px; font-weight: 600; transition: all 0.2s; border: 1px solid var(--primary-blue); }
+        .social-btn:hover { background-color: #ffffff; color: var(--primary-blue); border-color: var(--primary-blue); }
+
+        /* МОДАЛЬНЫЕ ОКНА */
+        .modal-check {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed; 
+            z-index: 9999; 
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(26, 30, 36, 0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-check:checked + .modal {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 6px;
+            max-width: 750px;
+            width: 90%;
+            border-top: 6px solid var(--accent-gold);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .close-btn { position: absolute; top: 10px; right: 20px; font-size: 32px; color: var(--text-muted); cursor: pointer; }
+        .close-btn:hover { color: var(--primary-blue); }
+        .modal-body { display: flex; gap: 25px; }
+        .modal-left { width: 45%; }
+        .modal-right { width: 55%; display: flex; flex-direction: column; justify-content: center; }
+        .modal-img-box { width: 100%; height: 320px; background-color: #f1f5f9; background-size: cover; background-repeat: no-repeat; background-position: center; border-radius: 4px; }
+        .modal-body h2 { font-size: 18px; color: var(--primary-blue); margin-bottom: 8px; font-weight: 700; }
+        .modal-price-val { font-size: 24px; color: var(--success-green); font-weight: 700; margin-bottom: 15px; }
+        .modal-body p { font-size: 14px; line-height: 1.6; color: var(--text-main); margin-bottom: 15px; border-bottom: 1px solid #edf2f7; padding-bottom: 12px; }
+        .info-tags { font-size: 13px; margin-bottom: 10px; }
+        .info-tags strong { color: var(--primary-blue); display: block; margin-bottom: 2px; }
+        .text-plus { color: var(--success-green); font-weight: 500; }
+        .btn-modal-wa { display: block; text-align: center; background-color: var(--success-green); color: white; padding: 12px; border-radius: 4px; font-weight: bold; margin-top: 20px; text-decoration: none; transition: background 0.2s; font-size: 15px; }
+        .btn-modal-wa:hover { background-color: #219152; }
+
+        footer { text-align: center; padding: 35px 0; font-size: 13px; color: #94a3b8; background-color: var(--primary-blue); border-top: 4px solid var(--accent-gold); }
+        footer p { margin-bottom: 8px; }
+
+        @media (max-width: 768px) {
+            .catalog-layout { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .catalog-area { width: 100%; }
+            .modal-body { flex-direction: column; }
+            .modal-left, .modal-right { width: 100%; }
+            .header-wrap { flex-direction: column; text-align: center; gap: 10px; }
+            .header-contacts { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-wrap">
+            <div class="logo-block">
+                <div class="logo">ASAI<span>.</span></div>
+                <div class="logo-subtitle">Спецодежда & Средства защиты</div>
+            </div>
+            <div class="header-contacts">
+                <div><strong>Адрес:</strong> г. Шымкент, ул. Толе би 39 <span style="color:#94a3b8;">(остановка Военкомат)</span></div>
+                <div class="header-phones">
+                    <a href="tel:+77784342384">8 (778) 434-23-84</a>
+                    <a href="tel:+77052999971">8 (705) 299-99-71</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Комплексное обеспечение предприятий спецодеждой</h1>
+            <p>Нажмите на любой товар, чтобы изучить подробные характеристики и сделать быстрый заказ.</p>
+            <a href="#catalog-section" class="btn">Перейти к каталогу</a>
+        </div>
+    </section>
+
+    <section id="catalog-section">
+        <div class="container">
+            <h2 class="section-title">Наш <span>Ассортимент</span></h2>
+            
+            <input type="radio" name="category-filter" id="filter-all" class="filter-radio" checked>
+            <input type="radio" name="category-filter" id="filter-promo" class="filter-radio">
+            <input type="radio" name="category-filter" id="filter-costume" class="filter-radio">
+            <input type="radio" name="category-filter" id="filter-shoes" class="filter-radio">
+            <input type="radio" name="category-filter" id="filter-siz" class="filter-radio">
+
+            <div class="catalog-layout">
+                <aside class="sidebar">
+                    <ul class="category-menu">
+                        <li><label id="lbl-all" for="filter-all">Все товары</label></li>
+                        <li><label id="lbl-promo" for="filter-promo">🔥 Специальные предложения</label></li>
+                        <li><label id="lbl-costume" for="filter-costume">Рабочие костюмы</label></li>
+                        <li><label id="lbl-shoes" for="filter-shoes">Рабочая обувь</label></li>
+                        <li><label id="lbl-siz" for="filter-siz">Средства защиты (СИЗ)</label></li>
+                    </ul>
+                </aside>
+
+                <div class="catalog-area">
+                    <div class="grid" id="catalog-grid">
+                        
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p1-check">
+                                <span class="badge-instock">В наличии</span>
+                                <span class="badge-promo">Хит</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217837.jpg');"></div>
+                                <h3>Костюм рабочий Коричнево-серый (Куртка + Брюки)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p1-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p1-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217837.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм рабочий Коричнево-серый (Куртка + Брюки)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Универсальный костюм из плотной ткани для ежедневных нагрузок.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Прочный материал, усиленные зоны, светоотражающие элементы, много карманов.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%87%D0%B8%D0%B9%20%D0%BA%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%9A%D0%BE%D1%80%D0%B8%D1%87%D0%BD%D0%B5%D0%B2%D0%BE-%D1%81%D0%B5%D1%80%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p2-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217840.jpg');"></div>
+                                <h3>Костюм рабочий Бежево-коричневый (Куртка + Брюки)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p2-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p2-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217840.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм рабочий Бежево-коричневый (Куртка + Брюки)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Комфортный рабочий костюм анатомического кроя с защитными вставками.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Прочный материал, усиленные колени, светоотражающие элементы.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%B1%D0%B5%D0%B6%D0%B5%D0%B2%D0%BE-%D0%BA%D0%BE%D1%80%D0%B8%D1%87%D0%BD%D0%B5%D0%B2%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p3-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217843.jpg');"></div>
+                                <h3>Костюм рабочий Песочно-бежевый (Куртка + Брюки)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p3-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p3-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217843.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм рабочий Песочно-бежевый (Куртка + Брюки)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Практичный защитный комплект одежды классического песочного цвета.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Прочный материал, удобный крой, вместительные карманы.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D1%9F%D0%B5%D1%81%D0%BE%D1%87%D0%BD%D0%BE-%D0%B1%D0%B5%D0%B6%D0%B5%D0%B2%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p4-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217846.jpg');"></div>
+                                <h3>Костюм рабочий Темно-серый (Куртка + Брюки)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p4-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p4-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217846.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм рабочий Темно-серый (Куртка + Брюки)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Стильный и немаркий рабочий костюм с удобной фиксацией.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Отличный крой, износостойкие карманы, светоотражающие полосы.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE-%D1%81%D0%B5%D1%80%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p5-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217849.jpg');"></div>
+                                <h3>Костюм рабочий Бежевый (Куртка + Брюки)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p5-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p5-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217849.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм рабочий Бежевый (Куртка + Брюки)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Усиленный комплект спецодежды с дополнительным набедренным карманом.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Защитные зоны, практичные карманы, комфорт при движениях.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%91%D0%B5%D0%B6%D0%B5%D0%B2%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p6-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217852.jpg');"></div>
+                                <h3>Костюм рабочий Синий (Куртка + Полукомбинезон)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p6-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p6-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217852.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм рабочий Синий (Куртка + Полукомбинезон)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Профессиональный комплект с высоким полукомбинезоном для максимальной защиты поясницы.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Регулируемые лямки, высокий уровень защиты, плотные швы.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%A1%D0%B8%D0%BD%D0%B8%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p7-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217855.jpg');"></div>
+                                <h3>Костюм рабочий Светло-серый (Куртка + Брюки)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p7-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p7-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217855.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм рабочий Светло-серый (Куртка + Брюки)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Классическая спецодежда нейтрального серого цвета со светоотражателями.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Удобный легкий крой, долговечная фурнитура, практичные карманы.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D1%A1%D0%B2%D0%B5%D1%82%D0%BB%D0%BE-%D1%81%D0%B5%D1%80%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p8-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217858.jpg');"></div>
+                                <h3>Костюм рабочий Коричневый (Куртка + Брюки)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p8-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p8-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217858.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм рабочий Коричневый (Куртка + Брюки)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Износостойкий рабочий костюм с плотными вставками в местах повышенного трения.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Усиленные зоны плеч и коленей, плотная ткань, глубокие карманы.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%9A%D0%BE%D1%80%D0%B8%D1%87%D0%BD%D0%B5%D0%B2%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p9-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217861.jpg');"></div>
+                                <h3>Костюм Серый с Оранжевым (Куртка + Брюки)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p9-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p9-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217861.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм Серый с Оранжевым (Куртка + Брюки)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Сигнальный рабочий костюм с яркими оранжевыми элементами для высокой видимости.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Яркие акценты безопасности, множество удобных карманов, прочный материал.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%A1%D0%B5%D1%80%D1%8B%D0%B9%20%D1%81%20%D0%9E%D1%80%D0%B0%D0%BD%D0%B6%D0%B5%D0%B2%D1%8B%D0%BC" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p10-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217864.jpg');"></div>
+                                <h3>Костюм Сине-серый (Куртка + Полукомбинезон)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p10-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p10-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217864.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм Сине-серый (Куртка + Полукомбинезон)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Эргономичный полукомбинезон с курткой для защиты от грязи и истирания.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Удобный свободный крой, регулируемые лямки, надежные швы.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%A1%D0%B8%D0%BD%D0%B5-%D1%81%D0%B5%D1%80%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="costume">
+                            <label class="card" for="p11-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217867.jpg');"></div>
+                                <h3>Костюм Бежево-черный (Куртка + Полукомбинезон)</h3>
+                                <div class="card-price">15 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p11-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p11-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217867.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Костюм Бежево-черный (Куртка + Полукомбинезон)</h2>
+                                            <div class="modal-price-val">15 000 ₸</div>
+                                            <p>Премиальный защитный комплект с полукомбинезоном контрастной расцветки.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Стильный внешний вид, глубокие карманы, высокая износостойкость.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D1%81%D1%82%D1%8E%D0%BC%20%D0%B1%D0%B5%D0%B6%D0%B5%D0%B2%D0%BE-%D1%87%D0%B5%D1%80%D0%BD%D1%8B%D0%B9" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p12-check">
+                                <span class="badge-instock">В наличии</span>
+                                <span class="badge-promo">Топ</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217876.jpg');"></div>
+                                <h3>Рабочие кроссовки «Дышащая модель» (Песочные)</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p12-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p12-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217876.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Рабочие кроссовки «Дышащая модель» (Песочные)</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Облегченные рабочие кроссовки для комфортной работы каждый день.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Сетчатый дышащий верх, удобная шнуровка, легкая подошва, комфортная посадка.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%87%D0%B8%D0%B5%20%D0%BA%D1%80%D0%BE%D1%81%D1%81%D0%BE%D0%B2%D0%BA%D0%B8%20%D0%94%D1%8B%D1%81%D1%82%D0%B0%D1%89%D0%B0%D1%8F%20%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%BF%D0%B5%D1%81%D0%BE%D1%87%D0%BD%D1%8B%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p13-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217879.jpg');"></div>
+                                <h3>Рабочие сандалии на липучке (Серо-синие)</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p13-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p13-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217879.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Рабочие сандалии на липучке (Серо-синие)</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Летняя спецобувь открытого типа для высокой вентиляции ног в жаркий период.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Быстрая и удобная фиксация на липучке, износостойкая прочная подошва, дышащая конструкция.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%87%D0%B8%D0%B5%20%D1%81%D0%B0%D0%BD%D0%B4%D0%B0%D0%BB%D0%B8%D0%B8%20%D1%81%D0%B5%D1%80%D0%BE-%D1%81%D0%3B%D0%BD%D0%B8%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p14-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217882.jpg');"></div>
+                                <h3>Практичные полуботинки из замши (Серые)</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p14-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p14-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217882.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Практичные полуботинки из замши (Серые)</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Универсальная модель полуботинок с надежной защитой носочной части.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Прочный качественный верх, стабильная и нескользящая подошва, надежная шнуровка.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9F%D0%BE%D0%BB%D1%83%D0%B1%D0%BE%D1%82%D0%B8%D0%BD%D0%BA%D0%B8%20%D0%B7%D0%B0%D0%BC%D1%88%D0%B5%D0%B2%D1%8B%D0%B5%20%D1%81%D0%B5%D1%80%D1%8B%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p15-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217885.jpg');"></div>
+                                <h3>Легкие сандалии с дышащими вставками (Бежевые)</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p15-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p15-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217885.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Легкие сандалии с дышащими вставками (Бежевые)</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Удобная рабочая обувь со сквозными элементами для вентиляции стопы.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Надежная регулируемая липучка, прочная и гибкая подошва, мягкий кант.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%A1%D0%B0%D0%BD%D0%B4%D0%B0%D0%BB%D0%B8%D0%B8%20%D0%B1%D0%B5%D0%B6%D0%B5%D0%B2%D1%8B%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p151-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217888.jpg');"></div>
+                                <h3>Классические полуботинки замшевые (Черные)</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p151-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p151-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217888.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Классические полуботинки замшевые (Черные)</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Надежная строгая модель спецобуви из износостойкой замши темного оттенка.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Прочный износостойкий верх, амортизирующая подошва, удобная классическая шнуровка.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9F%D0%BE%D0%BB%D1%83%D0%B1%D0%BE%D1%82%D0%B8%D0%BD%D0%BA%D0%B8%20%D0%B7%D0%B0%D0%BC%D1%88%D0%B5%D0%B2%D1%8B%D0%B5%20%D1%87%D0%B5%D1%80%D0%BD%D1%8B%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p152-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217891.jpg');"></div>
+                                <h3>Кожаные рабочие туфли «Практик» (Черные)</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p152-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p152-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217891.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Кожаные рабочие туфли «Практик» (Черные)</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Классические кожаные полуботинки с текстурным рисунком для ежедневных работ.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Плотная износостойкая кожа, стабильный протектор подошвы, мягкий кант.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%BE%D0%3B%D0%B0%D0%BD%D1%8B%D0%B5%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B8%D0%B5%20%D1%82%D1%83%D1%84%D0%BB%D0%B8" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p153-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217894.jpg');"></div>
+                                <h3>Ботинки «Safety Jogger Works» классические</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p153-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p153-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217894.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Ботинки «Safety Jogger Works» классические</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Профессиональные рабочие полуботинки с гладкой поверхностью и надежным зацепом подошвы.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Износостойкая подошва, мягкий комфортный кант, качественная шнуровка, усиленный носок.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%91%D0%BE%D1%82%D0%B8%D0%BD%D0%BA%D0%B8%20Safety%20Jogger%20Works" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p154-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217897.jpg');"></div>
+                                <h3>Ботинки рабочие «Усиленная модель» (Контрастные)</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p154-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p154-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217897.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Ботинки рабочие «Усиленная модель» (Контрастные)</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Мощная износостойкая обувь с контрастной прошивкой желтого цвета для тяжелых условий труда.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Толстая износостойкая подошва, прочный текстурный верх, защита от ударов и проколов.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%91%D0%BE%D1%82%D0%B8%D0%BD%D0%BA%D0%B8%20%D1%83%D1%81%D0%B8%D0%BB%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%BA%D0%BE%D0%BD%D1%82%D1%80%D0%B0%D1%81%D1%82%D0%BD%D1%8B%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="shoes">
+                            <label class="card" for="p155-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217900.jpg');"></div>
+                                <h3>Рабочие кроссовки «Спортивная модель» (Быстрая фиксация)</h3>
+                                <div class="card-price">10 000 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p155-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p155-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217900.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Рабочие кроссовки «Спортивная модель» (Быстрая фиксация)</h2>
+                                            <div class="modal-price-val">10 000 ₸</div>
+                                            <p>Современные дышащие рабочие кроссовки со спортивным дизайном и автоматическим диском шнуровки.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Инновационная быстрая шнуровка (леска-диск), ультралегкая подошва, превосходный воздухообмен.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%87%D0%B8%D0%B5%20%D0%BA%D1%80%D0%BE%D1%81%D1%81%D0%BE%D0%B2%D0%BA%D0%B8%20%D1%81%D0%BF%D0%BE%D1%80%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="siz">
+                            <label class="card" for="p16-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217903.jpg');"></div>
+                                <h3>Каска строительная защитная с регулировкой размера</h3>
+                                <div class="card-price">3 500 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p16-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p16-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217903.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Каска строительная защитная с регулировкой размера</h2>
+                                            <div class="modal-price-val">3 500 ₸</div>
+                                            <p>Прочная каска для защиты головы от механических повреждений.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Регулируемое оголовье, вентиляционные отверстия, легкий и крепкий пластик.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%20%D1%81%D1%82%D1%80%D0%BE%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="siz">
+                            <label class="card" for="p17-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217906.jpg');"></div>
+                                <h3>Очки защитные закрытые с вентиляцией (Поликарбонат)</h3>
+                                <div class="card-price">1 800 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p17-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p17-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217906.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Очки защитные закрытые с вентиляцией (Поликарбонат)</h2>
+                                            <div class="modal-price-val">1 800 ₸</div>
+                                            <p>Надежная защита глаз от летящих частиц, пыли и брызг некоррозийных жидкостей.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Ударопрочный поликарбонат, непрямая вентиляция, регулируемая эластичная лента.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9E%D1%87%D0%BA%D0%B8%20%D0%B7%D0%B0%D1%89%D0%B8%D1%82%D0%BD%D1%8B%D0%B5%20%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-wrapper" data-category="siz">
+                            <label class="card" for="p18-check">
+                                <span class="badge-instock">В наличии</span>
+                                <div class="product-img-placeholder" style="background-image: url('1000217909.jpg');"></div>
+                                <h3>Перчатки рабочие комбинированные (Усиленный спилок)</h3>
+                                <div class="card-price">1 200 ₸</div>
+                                <div class="btn-more">Посмотреть подробнее</div>
+                            </label>
+                            <input type="checkbox" id="p18-check" class="modal-check">
+                            <div class="modal">
+                                <div class="modal-content">
+                                    <label class="close-btn" for="p18-check">&times;</label>
+                                    <div class="modal-body">
+                                        <div class="modal-left"><div class="modal-img-box" style="background-image: url('1000217909.jpg');"></div></div>
+                                        <div class="modal-right">
+                                            <h2>Перчатки рабочие комбинированные (Усиленный спилок)</h2>
+                                            <div class="modal-price-val">1 200 ₸</div>
+                                            <p>Высокопрочные перчатки для защиты рук при тяжелых механических работах.</p>
+                                            <div class="info-tags"><strong>Особенности товара:</strong> <span class="text-plus">Натуральный спилок, высокая стойкость к истиранию и порезам, жесткая крага.</span></div>
+                                            <a href="https://wa.me/77784342384?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%3A%20%D0%9F%D0%B5%D1%80%D1%87%D0%B0%D1%82%D0%BA%D0%B8%20%D1%81%D0%BF%D0%B8%D0%BB%D0%BA%D0%BE%D0%B2%D1%8B%D0%B5" target="_blank" class="btn-modal-wa">Заказать через WhatsApp</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div> </div> </div> </div>
+    </section>
+
+    <section class="reasons">
+        <div class="container">
+            <h2 class="section-title">Почему выбирают <span>ASAI</span></h2>
+            <div class="reasons-list">
+                <div class="reason-item">
+                    <div class="reason-num">1</div>
+                    <div class="reason-text">
+                        <h4>Высокое качество и долговечность</h4>
+                        <p>Используем только проверенные износостойкие ткани и надежную фурнитуру. Наша спецодежда выдерживает многочисленные циклы промышленной стирки без потери защитных свойств.</p>
+                    </div>
+                </div>
+                <div class="reason-item">
+                    <div class="reason-num">2</div>
+                    <div class="reason-text">
+                        <h4>Прямые поставки и честные цены</h4>
+                        <p>Благодаря оптимизированной логистике мы предлагаем спецодежду, спецобувь и СИЗ по оптимальной стоимости в Шымкенте без лишних посреднических наценок.</p>
+                    </div>
+                </div>
+                <div class="reason-item">
+                    <div class="reason-num">3</div>
+                    <div class="reason-text">
+                        <h4>Постоянное наличие в Шымкенте</h4>
+                        <p>Популярные размеры рабочих костюмов, защитной обуви и средств индивидуальной защиты всегда находятся на нашем складе, что позволяет осуществлять отгрузку в день обращения.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title">Схема <span>Работы</span></h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-icon">📦</div>
+                    <h4>Выбор товара</h4>
+                    <p>Изучите наш ассортимент в каталоге, нажмите на нужную модель для просмотра деталей.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">💬</div>
+                    <h4>Заказ в 1 клик</h4>
+                    <p>Нажмите кнопку заказа, чтобы мгновенно перейти в диалог с менеджером в WhatsApp с готовым текстом.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">🤝</div>
+                    <h4>Получение и оплата</h4>
+                    <p>Согласуйте удобный способ доставки или самовывоза по Шымкенту и заберите свой заказ.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-contacts">
+        <div class="container info-layout">
+            <div class="info-block">
+                <h3>О компании ASAI</h3>
+                <p style="margin-bottom: 15px; font-size: 15px; color: var(--text-main);">
+                    Магазин <strong>ASAI</strong> — ваш надежный партнер в сфере комплексного обеспечения предприятий, строительных объектов и частных лиц качественной спецодеждой, профессиональной обувью и средствами индивидуальной защиты (СИЗ) в городе Шымкент.
+                </p>
+                <ul class="bullet-list">
+                    <li>Индивидуальный подход к подбору размеров и моделей под ваши задачи.</li>
+                    <li>Полное соответствие продукции стандартам безопасности и охраны труда.</li>
+                    <li>Выгодные условия как для розничных покупателей, так и для оптовых организаций.</li>
+                </ul>
+            </div>
+            <div class="info-block">
+                <h3>Контакты и информация</h3>
+                <ul class="bullet-list" style="margin-bottom: 20px;">
+                    <li style="background: none; padding-left: 0;"><strong style="color: var(--primary-blue);">Адрес:</strong> г. Шымкент, ул. Толе би 39 (остановка Военкомат)</li>
+                    <li style="background: none; padding-left: 0;"><strong style="color: var(--primary-blue);">Режим работы:</strong> Понедельник – Суббота, с 09:00 до 18:00</li>
+                    <li style="background: none; padding-left: 0;"><strong style="color: var(--primary-blue);">Телефоны:</strong> 
+                        <a href="tel:+77784342384" class="contact-link">8 (778) 434-23-84</a>, 
+                        <a href="tel:+77052999971" class="contact-link">8 (705) 299-99-71</a>
+                    </li>
+                </ul>
+                <div class="social-links">
+                    <a href="https://wa.me/77784342384" target="_blank" class="social-btn" style="background-color: var(--success-green); border-color: var(--success-green);">Написать в WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Магазин спецодежды и СИЗ «ASAI». Все права защищены.</p>
+            <p style="font-size: 11px; color: #64748b;">г. Шымкент, ул. Толе би 39 (остановка Военкомат)</p>
+        </div>
+    </footer>
+
+</body>
+</html>
